@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор микромодуля | Цифровые инструменты в педагогике</title>
+    <style>
+        :root {
+            --bg-color: #f0f7fa;
+            --card-bg: #ffffff;
+            --primary-blue: #4a90e2;
+            --primary-hover: #357abd;
+            --light-blue: #e3f2fd;
+            --accent-blue: #89c2d9;
+            --text-dark: #1d3557;
+            --text-muted: #457b9d;
+            --success: #2a9d8f;
+            --shadow: 0 8px 24px rgba(74, 144, 226, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            max-width: 700px;
+            margin-bottom: 40px;
+        }
+
+        h1 { font-size: 1.8rem; margin-bottom: 12px; color: var(--text-dark); }
+        .subtitle { color: var(--text-muted); font-size: 1.05rem; }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 40px;
+            border: 1px solid var(--light-blue);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .progress-container::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--light-blue);
+            z-index: 0;
+        }
+        .progress-step {
+            width: 32px;
+            height: 32px;
+            background: var(--card-bg);
+            border: 3px solid var(--accent-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        .progress-step.active {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+            background: var(--light-blue);
+        }
+        .progress-step.completed {
+            background: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: white;
+        }
+
+        /* Steps */
+        .step { display: none; animation: fadeIn 0.4s ease-out; }
+        .step.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+        .step-desc {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+
+        /* Form Elements */
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        select, textarea, input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--light-blue);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--text-dark);
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 20px;
+        }
+
+        select:focus, textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+        }
+
+        textarea { resize: vertical; min-height: 100px; }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 2px solid var(--light-blue);
+            margin-right: 12px;
+        }
+        .btn-secondary:hover { background-color: var(--light-blue); color: var(--text-dark); }
+
+        /* Methodological Comment Box */
+        .method-comment {
+            background-color: var(--light-blue);
+            border-left: 4px solid var(--primary-blue);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            margin: 24px 0;
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .method-comment h4 {
+            color: var(--primary-blue);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .method-comment p { color: var(--text-dark); font-size: 0.95rem; }
+
+        /* Final Result */
+        .result-box {
+            background-color: #f8fbfd;
+            border: 2px dashed var(--accent-blue);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+
+        .copy-success {
+            color: var(--success);
+            font-weight: 600;
+            margin-top: 12px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .error-msg {
+            color: #e63946;
+            font-size: 0.9rem;
+            margin-top: -15px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 24px; }
+            h1 { font-size: 1.5rem; }
+            .btn { width: 100%; justify-content: center; margin-bottom: 10px; }
+            .btn-secondary { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Конструктор микромодуля</h1>
+        <p class="subtitle">Уровень «Создавать». Спроектируйте структуру занятия, принимая дидактические решения с нуля.</p>
+    </header>
+
+    <div class="container">
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-step active" id="p1">1</div>
+            <div class="progress-step" id="p2">2</div>
+            <div class="progress-step" id="p3">3</div>
+            <div class="progress-step" id="p4">4</div>
+            <div class="progress-step" id="p5">5</div>
+        </div>
+
+        <!-- Step 1: Topic -->
+        <div class="step active" id="step1">
+            <h2 class="step-title">Шаг 1. Тема микромодуля</h2>
+            <p class="step-desc">Выберите фокус вашего микромодуля. Это определит дальнейшую логику выбора инструментов.</p>
+            
+            <label for="topic">Целевая педагогическая задача:</label>
+            <select id="topic">
+                <option value="">-- Выберите задачу --</option>
+                <option value="critical">Формирование навыков критического мышления и анализа</option>
+                <option value="collab">Развитие навыков командной работы и кооперации</option>
+                <option value="factual">Освоение и закрепление фактологического материала</option>
+                <option value="reflection">Развитие навыков саморефлексии и самооценки</option>
+            </select>
+            <div class="error-msg" id="err1">Пожалуйста, выберите вариант из списка.</div>
+
+            <button class="btn" onclick="goToStep(2)">Далее</button>
+        </div>
+
+        <!-- Step 2: Bloom -->
+        <div class="step" id="step2">
+            <h2 class="step-title">Шаг 2. Целевой уровень по Блуму</h2>
+            <p class="step-desc">На каком уровне когнитивной деятельности должны действовать студенты в результате этого микромодуля?</p>
+            
+            <label for="bloom">Целевой глагол действия:</label>
+            <select id="bloom">
+                <option value="">-- Выберите уровень --</option>
+                <option value="understand">Понимать / Объяснять (низкий порог)</option>
+                <option value="apply">Применять / Использовать в новой ситуации</option>
+                <option value="analyze">Анализировать / Сравнивать / Структурировать</option>
+                <option value="create">Создавать / Проектировать / Генерировать новое</option>
+            </select>
+            <div class="error-msg" id="err2">Пожалуйста, выберите уровень.</div>
+
+            <div class="method-comment" id="comment2">
+                <h4>💡 Методический комментарий</h4>
+                <p id="text2"></p>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="goToStep(1)">Назад</button>
+                <button class="btn" onclick="validateAndProceed(2, 3)">Далее</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Tool & Justification -->
+        <div class="step" id="step3">
+            <h2 class="step-title">Шаг 3. Инструмент и обоснование</h2>
+            <p class="step-desc">Выберите цифровой инструмент и кратко обоснуйте, почему он лучше других решает вашу задачу.</p>
+            
+            <label for="tool">Цифровой инструмент:</label>
+            <select id="tool">
+                <option value="">-- Выберите инструмент --</option>
+                <option value="docs">Совместный редактор (Google Docs, Яндекс.Документы)</option>
+                <option value="board">Виртуальная доска (Miro, Jamboard, Sboard)</option>
+                <option value="quiz">Платформа микрообучения/квизов (Quizlet, Edpuzzle, Forms)</option>
+                <option value="portfolio">Цифровое портфолио / Блог (Notion, Mahara, Teletype)</option>
+            </select>
+
+            <label for="justification">Обоснование выбора (2-3 предложения):</label>
+            <textarea id="justification" placeholder="Например: 'Выбираю Miro, потому что он позволяет визуализировать связи между понятиями, что соответствует уровню 'Анализировать', в отличие от линейного текста...'"></textarea>
+            
+            <div class="error-msg" id="err3">Пожалуйста, заполните оба поля.</div>
+
+            <div class="method-comment" id="comment3">
+                <h4>💡 Методический комментарий</h4>
+                <p id="text3"></p>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="goToStep(2)">Назад</button>
+                <button class="btn" onclick="validateAndProceed(3, 4)">Далее</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Feedback -->
+        <div class="step" id="step4">
+            <h2 class="step-title">Шаг 4. Тип обратной связи</h2>
+            <p class="step-desc">Как студенты узнают о своих успехах и зонах роста? Выберите механизм обратной связи.</p>
+            
+            <label for="feedback">Механизм обратной связи:</label>
+            <select id="feedback">
+                <option value="">-- Выберите тип --</option>
+                <option value="auto">Автоматическая мгновенная (системная проверка)</option>
+                <option value="peer">Взаимное оценивание (peer review) по рубрике</option>
+                <option value="teacher">Развернутая качественная оценка от преподавателя</option>
+                <option value="self">Самооценка по чек-листу или рефлексивный дневник</option>
+            </select>
+            <div class="error-msg" id="err4">Пожалуйста, выберите тип обратной связи.</div>
+
+            <div class="method-comment" id="comment4">
+                <h4>💡 Методический комментарий</h4>
+                <p id="text4"></p>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="goToStep(3)">Назад</button>
+                <button class="btn" onclick="validateAndProceed(4, 5)">Сформировать резюме</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Result -->
+        <div class="step" id="step5">
+            <h2 class="step-title">Готово! Структура микромодуля</h2>
+            <p class="step-desc">Ниже сформировано краткое резюме ваших дидактических решений. Вы можете скопировать этот текст и использовать его как основу для промпта нейросети или как план занятия.</p>
+            
+            <div class="result-box" id="finalResult"></div>
+            
+            <button class="btn" onclick="copyToClipboard()" style="width: 100%; justify-content: center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                Скопировать текст
+            </button>
+            <div class="copy-success" id="copySuccess">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                Текст скопирован в буфер обмена!
+            </div>
+
+            <div style="margin-top: 32px; text-align: center;">
+                <button class="btn btn-secondary" onclick="resetForm()">Начать проектирование заново</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            topic: '',
+            bloom: '',
+            tool: '',
+            justification: '',
+            feedback: ''
+        };
+
+        // Methodological comments database
+        const comments = {
+            topic: {
+                critical: "Для критического мышления избегайте инструментов, предполагающих только один правильный ответ. Ищите возможности для аргументации и работы с противоречивыми данными.",
+                collab: "При командной работе ключевым является не просто наличие чата, а возможность одновременного редактирования и прозрачного распределения ролей.",
+                factual: "Для фактологии хороши инструменты с интервальным повторением (spaced repetition). Однако следите, чтобы механическое запоминание не подменяло понимание.",
+                reflection: "Рефлексия требует приватности и времени. Инструмент должен позволять фиксировать динамику личных изменений, а не просто ставить галочки."
+            },
+            bloom: {
+                understand: "Уровень 'Понимать' часто переоценивают. Убедитесь, что ваш инструмент действительно требует переформулирования своими словами, а не простого узнавания.",
+                apply: "Для 'Применения' инструмент должен моделировать новую ситуацию или контекст, отличный от того, где давалась теория.",
+                analyze: "На уровне 'Анализа' инструмент должен позволять декомпозировать объект, выделять связи (например, через ментальные карты или сравнительные таблицы).",
+                create: "'Создавать' — высший уровень. Инструмент должен быть открытым (open-ended), позволяющим студенту произвести уникальный артефакт, а не заполнить шаблон."
+            },
+            tool: {
+                docs: "Совместные документы отличны для когнитивной нагрузки, связанной с текстом, но требуют четкой организации структуры, иначе файл превратится в хаос.",
+                board: "Виртуальные доски идеальны для нелинейного мышления и брейншторминга, но могут быть перегружены визуально. Заранее продумайте шаблоны.",
+                quiz: "Квизы дают быструю обратную связь, но часто ограничивают мышление бинарными вариантами. Используйте их для проверки базы перед сложной деятельностью.",
+                portfolio: "Портфолио требует высокой самодисциплины от студента. Обязательно предоставьте четкие критерии того, что считается 'качественным артефактом'."
+            },
+            feedback: {
+                auto: "Мгновенная обратная связь мотивирует, но она должна быть содержательной (объяснять, почему ответ неверен), а не просто констатировать ошибку.",
+                peer: "Взаимооценивание развивает критическое мышление, но только при наличии детального, понятного студентам чек-листа (рубрикатора). Без него это лотерея.",
+                teacher: "Развернутая оценка от преподавателя наиболее ценна, но трудоемка. Резервируйте ее для ключевых точек микромодуля, а не для каждого шага.",
+                self: "Самооценка формирует метапредметные навыки. Чтобы она работала, чек-лист должен быть составлен на языке студента, а не на языке ФГОС."
+            }
+        };
+
+        function goToStep(stepNumber) {
+            // Hide all steps
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            // Show target step
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+            
+            // Update progress bar
+            for (let i = 1; i <= 5; i++) {
+                const p = document.getElementById(`p${i}`);
+                p.classList.remove('active', 'completed');
+                if (i < stepNumber) p.classList.add('completed');
+                if (i === stepNumber) p.classList.add('active');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function validateAndProceed(currentStep, nextStep) {
+            let isValid = true;
+            let commentText = "";
+
+            // Validation & Comment Logic
+            if (currentStep === 2) {
+                const val = document.getElementById('bloom').value;
+                if (!val) {
+                    document.getElementById('err2').style.display = 'block';
+                    isValid = false;
+                } else {
+                    document.getElementById('err2').style.display = 'none';
+                    state.bloom = val;
+                    commentText = comments.bloom[val];
+                }
+            } else if (currentStep === 3) {
+                const tool = document.getElementById('tool').value;
+                const just = document.getElementById('justification').value.trim();
+                if (!tool || just.length < 10) {
+                    document.getElementById('err3').style.display = 'block';
+                    isValid = false;
+                } else {
+                    document.getElementById('err3').style.display = 'none';
+                    state.tool = tool;
+                    state.justification = just;
+                    commentText = comments.tool[tool];
+                }
+            } else if (currentStep === 4) {
+                const val = document.getElementById('feedback').value;
+                if (!val) {
+                    document.getElementById('err4').style.display = 'block';
+                    isValid = false;
+                } else {
+                    document.getElementById('err4').style.display = 'none';
+                    state.feedback = val;
+                    commentText = comments.feedback[val];
+                }
+            }
+
+            if (isValid) {
+                // Show comment before moving
+                const commentBox = document.getElementById(`comment${currentStep}`);
+                const commentTextEl = document.getElementById(`text${currentStep}`);
+                commentTextEl.textContent = commentText;
+                commentBox.style.display = 'block';
+                
+                // Change button to "Continue to next step"
+                const btn = document.querySelector(`#step${currentStep} .btn:not(.btn-secondary)`);
+                btn.textContent = currentStep === 4 ? "Перейти к резюме" : "Перейти к следующему шагу";
+                btn.onclick = () => {
+                    if (currentStep === 4) generateResult();
+                    goToStep(nextStep);
+                };
+            }
+        }
+
+        // Intercept Step 1 button to save state
+        const step1Btn = document.querySelector('#step1 .btn');
+        step1Btn.onclick = () => {
+            const val = document.getElementById('topic').value;
+            if (!val) {
+                document.getElementById('err1').style.display = 'block';
+                return;
+            }
+            document.getElementById('err1').style.display = 'none';
+            state.topic = val;
+            
+            // Show comment for step 1 dynamically
+            const commentBox = document.createElement('div');
+            commentBox.className = 'method-comment';
+            commentBox.style.display = 'block';
+            commentBox.innerHTML = `<h4>💡 Методический комментарий</h4><p>${comments.topic[val]}</p>`;
+            
+            // Replace button
+            step1Btn.textContent = "Перейти к следующему шагу";
+            step1Btn.insertAdjacentElement('beforebegin', commentBox);
+            step1Btn.onclick = () => goToStep(2);
+        };
+
+        function generateResult() {
+            const topicMap = {
+                critical: "Формирование навыков критического мышления и анализа",
+                collab: "Развитие навыков командной работы и кооперации",
+                factual: "Освоение и закрепление фактологического материала",
+                reflection: "Развитие навыков саморефлексии и самооценки"
+            };
+            const bloomMap = {
+                understand: "Понимать / Объяснять",
+                apply: "Применять / Использовать в новой ситуации",
+                analyze: "Анализировать / Сравнивать / Структурировать",
+                create: "Создавать / Проектировать / Генерировать новое"
+            };
+            const toolMap = {
+                docs: "Совместный редактор (Google Docs, Яндекс.Документы)",
+                board: "Виртуальная доска (Miro, Jamboard, Sboard)",
+                quiz: "Платформа микрообучения/квизов (Quizlet, Edpuzzle, Forms)",
+                portfolio: "Цифровое портфолио / Блог (Notion, Mahara, Teletype)"
+            };
+            const feedbackMap = {
+                auto: "Автоматическая мгновенная (системная проверка)",
+                peer: "Взаимное оценивание (peer review) по рубрике",
+                teacher: "Развернутая качественная оценка от преподавателя",
+                self: "Самооценка по чек-листу или рефлексивный дневник"
+            };
+
+            const text = `СТРУКТУРА МИКРОМОДУЛЯ
+
+🎯 Педагогическая задача: ${topicMap[state.topic]}
+🧠 Целевой уровень (Блум): ${bloomMap[state.bloom]}
+💻 Цифровой инструмент: ${toolMap[state.tool]}
+📝 Обоснование: ${state.justification}
+🔄 Тип обратной связи: ${feedbackMap[state.feedback]}
+
+---
+Этот модуль спроектирован с акцентом на самостоятельную деятельность студентов и соответствие инструмента дидактической цели.`;
+
+            document.getElementById('finalResult').textContent = text;
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('finalResult').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const successMsg = document.getElementById('copySuccess');
+                successMsg.style.display = 'flex';
+                setTimeout(() => {
+                    successMsg.style.display = 'none';
+                }, 3000);
+            }).catch(err => {
+                console.error('Ошибка копирования:', err);
+                alert('Не удалось скопировать текст. Пожалуйста, выделите и скопируйте его вручную.');
+            });
+        }
+
+        function resetForm() {
+            state.topic = ''; state.bloom = ''; state.tool = ''; state.justification = ''; state.feedback = '';
+            document.getElementById('topic').value = '';
+            document.getElementById('bloom').value = '';
+            document.getElementById('tool').value = '';
+            document.getElementById('justification').value = '';
+            document.getElementById('feedback').value = '';
+            
+            document.querySelectorAll('.method-comment').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.error-msg').forEach(el => el.style.display = 'none');
+            
+            // Reset Step 1 button
+            const step1Btn = document.querySelector('#step1 .btn');
+            step1Btn.textContent = "Далее";
+            // Remove dynamically added comment if exists
+            const dynamicComment = document.querySelector('#step1 .method-comment');
+            if (dynamicComment) dynamicComment.remove();
+            step1Btn.onclick = () => {
+                const val = document.getElementById('topic').value;
+                if (!val) {
+                    document.getElementById('err1').style.display = 'block';
+                    return;
+                }
+                document.getElementById('err1').style.display = 'none';
+                state.topic = val;
+                const commentBox = document.createElement('div');
+                commentBox.className = 'method-comment';
+                commentBox.style.display = 'block';
+                commentBox.innerHTML = `<h4>💡 Методический комментарий</h4><p>${comments.topic[val]}</p>`;
+                step1Btn.textContent = "Перейти к следующему шагу";
+                step1Btn.insertAdjacentElement('beforebegin', commentBox);
+                step1Btn.onclick = () => goToStep(2);
+            };
+
+            // Reset Step 3 & 4 buttons text
+            document.querySelector('#step3 .btn:not(.btn-secondary)').textContent = "Далее";
+            document.querySelector('#step3 .btn:not(.btn-secondary)').onclick = () => validateAndProceed(3, 4);
+            
+            document.querySelector('#step4 .btn:not(.btn-secondary)').textContent = "Сформировать резюме";
+            document.querySelector('#step4 .btn:not(.btn-secondary)').onclick = () => validateAndProceed(4, 5);
+
+            goToStep(1);
+        }
+    </script>
+</body>
+</html>
